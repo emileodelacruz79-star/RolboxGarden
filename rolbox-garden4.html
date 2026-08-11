@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROLBOX GARDEN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#9fe0ff; --sky-bot:#dff5ff;
+    --grass:#6fcb6b; --grass-dark:#4fa84b;
+    --soil:#8b5a3c; --soil-dark:#6e4630;
+    --gold:#ffc94d; --gold-dark:#e0a836;
+    --navy:#23263b; --paper:#fffaf0; --ink:#23263b;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;}
+  body{
+    font-family:'Nunito',sans-serif; color:var(--ink); min-height:100vh; overflow-x:hidden; position:relative;
+  }
+  .hidden{display:none !important;}
+
+  /* ---------- Screens ---------- */
+  .screen{
+    position:fixed; inset:0; overflow-y:auto; display:none;
+    background:linear-gradient(var(--sky-top),var(--sky-bot) 55%, var(--sky-bot));
+  }
+  .screen.active{display:block;}
+  .screen-wrap{position:relative; z-index:1; max-width:900px; margin:0 auto; padding:18px 16px 50px;}
+  .skyline{
+    position:fixed; left:0; right:0; bottom:0; height:34vh; display:flex; align-items:flex-end;
+    z-index:0; pointer-events:none; opacity:.5;
+  }
+  .skyline .b{ flex:0 0 auto; background:#fff; margin-right:2vw; border-radius:6px 6px 0 0; }
+
+  .screen-header{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+  .screen-title{font-family:'Fredoka',sans-serif; font-weight:700; font-size:22px; display:flex; align-items:center; gap:8px;}
+
+  .logo{
+    font-family:'Fredoka',sans-serif; font-weight:700; font-size:clamp(24px,5vw,34px);
+    color:var(--gold); -webkit-text-stroke:3px var(--navy); text-shadow:4px 4px 0 var(--navy); letter-spacing:1px;
+  }
+  .logo span{color:#ff7a63; -webkit-text-stroke:3px var(--navy);}
+  .logo.small{font-size:20px; -webkit-text-stroke:2px var(--navy); text-shadow:2px 2px 0 var(--navy);}
+
+  .chip{
+    background:var(--paper); border:3px solid var(--navy); border-radius:14px; padding:7px 12px;
+    display:flex; align-items:center; gap:8px; font-family:'Fredoka',sans-serif; font-weight:600;
+    font-size:14px; box-shadow:3px 3px 0 var(--navy);
+  }
+  .chip .coin{width:18px;height:18px;border-radius:50%;background:var(--gold); border:2px solid var(--navy); display:inline-block;}
+  .icon-btn{
+    background:var(--paper); border:3px solid var(--navy); border-radius:12px; width:42px; height:42px;
+    display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer;
+    box-shadow:3px 3px 0 var(--navy); transition:transform .08s, opacity .15s;
+  }
+  .icon-btn:active{transform:translateY(2px); box-shadow:1px 1px 0 var(--navy);}
+  .icon-btn.off{opacity:.4;}
+  .icon-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .back-chip{
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:14px; padding:8px 14px;
+    border:3px solid var(--navy); border-radius:12px; background:#fff; cursor:pointer;
+    box-shadow:3px 3px 0 var(--navy); transition:transform .08s;
+  }
+  .back-chip:active{transform:translateY(2px); box-shadow:1px 1px 0 var(--navy);}
+
+  .panel{
+    background:var(--paper); border:3px solid var(--navy); border-radius:18px;
+    box-shadow:5px 5px 0 var(--navy); padding:16px; margin-bottom:20px;
+  }
+  .panel h2{font-family:'Fredoka',sans-serif; margin:0 0 10px; font-size:17px; display:flex; align-items:center; gap:8px;}
+
+  /* ---------- Home ---------- */
+  #screen-home .screen-wrap{
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  }
+  .home-title .line1, .home-title .line2{
+    font-family:'Fredoka',sans-serif; font-weight:700; line-height:1; letter-spacing:1px;
+    -webkit-text-stroke:4px var(--navy); text-shadow:5px 5px 0 var(--navy);
+  }
+  .home-title .line1{font-size:clamp(40px,12vw,70px); color:var(--gold);}
+  .home-title .line2{font-size:clamp(30px,8vw,52px); color:#ff7a63; margin-top:4px;}
+  .home-sub{
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:14px; color:var(--navy);
+    margin:14px 0 22px; background:#fff; padding:7px 16px; border:3px solid var(--navy);
+    border-radius:20px; box-shadow:3px 3px 0 var(--navy);
+  }
+  .home-mascot{margin-bottom:16px; height:150px; display:flex; align-items:flex-end; justify-content:center;}
+  .home-photo{width:120px; height:120px; border-radius:50%; object-fit:cover; border:4px solid var(--navy); animation:bob 2.4s ease-in-out infinite;}
+  .play-btn{
+    font-family:'Fredoka',sans-serif; font-weight:700; font-size:22px; padding:14px 44px;
+    border:4px solid var(--navy); border-radius:16px; background:var(--gold);
+    box-shadow:4px 4px 0 var(--navy); cursor:pointer; transition:transform .08s, box-shadow .08s;
+  }
+  .play-btn:active{transform:translateY(3px); box-shadow:1px 1px 0 var(--navy);}
+  .home-menu{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; justify-content:center;}
+
+  .btn{
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px; padding:9px 16px;
+    border:3px solid var(--navy); border-radius:10px; cursor:pointer; background:var(--gold);
+    box-shadow:2px 2px 0 var(--navy); transition:transform .08s ease;
+  }
+  .btn:active{transform:translateY(2px); box-shadow:0 0 0 var(--navy);}
+  .btn.secondary{background:#fff;}
+  .btn.danger{background:#ff8a7a;}
+
+  /* ---------- Garden field ---------- */
+  .field{
+    background:var(--grass); border:3px solid var(--grass-dark); border-radius:12px;
+    padding:12px; display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
+    box-shadow:inset 0 -6px 0 var(--grass-dark);
+  }
+  .plot{
+    aspect-ratio:1/1; background:var(--soil); border:3px solid var(--soil-dark); border-radius:8px;
+    position:relative; cursor:pointer; overflow:visible; display:flex; align-items:flex-end;
+    justify-content:center; transition:transform .08s ease;
+  }
+  .plot:active{transform:scale(.94);}
+  .plot.empty::after{
+    content:"+"; color:rgba(255,255,255,.55); font-size:22px; font-weight:800;
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-55%); font-family:'Fredoka',sans-serif;
+  }
+  .plot .bar{
+    position:absolute; top:-10px; left:8%; width:84%; height:6px; background:rgba(0,0,0,.15);
+    border-radius:4px; overflow:hidden; border:1px solid var(--soil-dark);
+  }
+  .plot .bar i{display:block; height:100%; background:var(--gold); width:0%;}
+  .tier-badge{position:absolute; top:-11px; left:2px; font-size:13px; z-index:4; filter:drop-shadow(1px 1px 0 rgba(0,0,0,.35));}
+
+  .plant{position:relative; width:70%; height:56px; transform-origin:bottom center; transition:transform .2s;}
+  .plant.pop{animation:pop .35s ease;}
+  @keyframes pop{ 0%{transform:scale(.3) translateY(10px);} 60%{transform:scale(1.15);} 100%{transform:scale(1);} }
+  .ready-glow{ filter:drop-shadow(0 0 4px var(--gold)); }
+
+  .blade{position:absolute; bottom:0; left:50%; width:6px; height:22px; background:#3f9142; border-radius:60% 60% 0 0; transform-origin:bottom center;}
+  .blade.b1{transform:translateX(-50%) rotate(-22deg);}
+  .blade.b2{transform:translateX(-50%) rotate(0deg);}
+  .blade.b3{transform:translateX(-50%) rotate(22deg);}
+  .p-carrot{width:16px; margin:0 auto; background:linear-gradient(#ff9d5c,#e56b1f); clip-path:polygon(50% 100%,10% 0,90% 0); border:1px solid #c9530f; position:relative; top:-2px;}
+  .p-stem{width:6px; margin:0 auto; background:#3f9142; border-radius:3px 3px 0 0; position:relative;}
+  .p-stem.tall{width:7px;}
+  .p-leaf{position:absolute; width:20px; height:12px; background:#59b25a; border-radius:0 60% 0 60%; bottom:6px;}
+  .p-leaf.pl1{left:-8px; transform:rotate(-20deg);}
+  .p-leaf.pl2{right:-8px; transform:rotate(20deg) scaleX(-1);}
+  .p-leaf.big{width:28px; height:16px; bottom:0;}
+  .p-leaf.big.pl1{left:-2px;} .p-leaf.big.pl2{right:-2px;}
+  .p-tomato{position:absolute; width:12px; height:12px; border-radius:50%; background:radial-gradient(circle at 30% 30%, #ff6b5b, #c22b2b); border:1px solid #8a1c1c; transition:opacity .3s;}
+  .p-tomato.pt1{bottom:22px; left:50%; transform:translateX(-50%);}
+  .p-tomato.pt2{bottom:34px; left:24%;}
+  .p-tomato.pt3{bottom:16px; left:68%;}
+  .p-flower{position:absolute; left:50%; bottom:100%; width:0; height:0; transition:opacity .3s, transform .3s;}
+  .petals{position:relative; width:0; height:0;}
+  .petal{position:absolute; width:9px; height:15px; background:#ffd23f; border-radius:50%/60% 60% 40% 40%; left:-4.5px; top:-7.5px;}
+  .flower-center{position:absolute; width:13px; height:13px; background:radial-gradient(circle at 35% 35%,#9a6a2e,#5a3311); border-radius:50%; left:-6.5px; top:-6.5px; border:1px solid #442808;}
+  .p-pumpkin{position:relative; margin:0 auto; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffb347, #e8720c);
+    border:1px solid #b1540a; background-image:repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 2px, transparent 2px 8px); transition:width .3s, height .3s, opacity .3s;}
+  .stemnub{position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:6px; height:8px; background:#5a7d2a; border-radius:2px;}
+
+  .float-txt{
+    position:absolute; top:-6px; left:50%; transform:translateX(-50%); font-family:'Fredoka',sans-serif; font-weight:700;
+    color:var(--gold-dark); text-shadow:1px 1px 0 #fff; pointer-events:none; animation:floatUp 1.1s ease forwards; font-size:13px; z-index:5; white-space:nowrap;
+  }
+  @keyframes floatUp{ 0%{opacity:1; top:-6px;} 100%{opacity:0; top:-44px;} }
+
+  /* ---------- Shop ---------- */
+  .seed-list{display:flex; flex-direction:column; gap:10px;}
+  .seed{
+    display:flex; align-items:center; gap:12px; border:3px solid var(--navy); border-radius:14px;
+    padding:10px 12px; background:#fff; box-shadow:3px 3px 0 var(--navy);
+  }
+  .seed .swatch{width:44px;height:44px;border-radius:10px; border:2px solid var(--navy); flex:0 0 auto; display:flex; align-items:center; justify-content:center; background:#eaf7ea; position:relative; overflow:visible;}
+  .seed .swatch .plant{width:60%; height:40px;}
+  .seed .info{flex:1;}
+  .seed .name{font-family:'Fredoka',sans-serif; font-weight:600; font-size:15px;}
+  .seed .sub{font-size:12px; color:#555; margin-top:2px;}
+  .seed .sizes{font-size:11px; color:#7a5a1e; margin-top:2px;}
+  .buy-btn{
+    font-family:'Fredoka',sans-serif; font-weight:700; font-size:13px; padding:8px 14px; border:3px solid var(--navy);
+    border-radius:10px; background:var(--gold); cursor:pointer; box-shadow:2px 2px 0 var(--navy); white-space:nowrap;
+  }
+  .buy-btn:active{transform:translateY(2px); box-shadow:0 0 0 var(--navy);}
+  .buy-btn.selected{background:#8fe08f;}
+
+  /* ---------- Profile ---------- */
+  .photo-circle{
+    width:96px; height:96px; border-radius:50%; border:3px solid var(--navy); background:linear-gradient(#eaf8ff,#f2fbe8);
+    margin:0 auto 10px; overflow:hidden; display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .photo-circle img{width:100%; height:100%; object-fit:cover;}
+  .photo-circle .cam{font-size:28px; opacity:.5;}
+  .btn-row{display:flex; gap:8px; justify-content:center; margin-bottom:16px; flex-wrap:wrap;}
+  .name-row{display:flex; gap:8px; margin-bottom:14px;}
+  .name-row input{
+    flex:1; font-family:'Fredoka',sans-serif; font-size:14px; padding:8px 10px; border:3px solid var(--navy);
+    border-radius:10px; outline:none; background:#fff;
+  }
+  .name-row input:focus{ box-shadow:0 0 0 3px var(--gold); }
+  .stage{
+    position:relative; height:170px; display:flex; align-items:flex-end; justify-content:center;
+    background:linear-gradient(#eaf8ff,#f2fbe8); border:3px solid var(--navy); border-radius:14px; overflow:hidden; margin-bottom:10px;
+  }
+  .avatar{position:relative; width:76px; height:150px; animation:bob 2.4s ease-in-out infinite;
+    --av-skin:#f5b8a0; --av-hair:#9a5a2b; --av-cap:#4c8c4a; --av-torso:#23263b; --av-tie:#ffffff; --av-pants:#1c1e2e;}
+  @keyframes bob{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+  .avatar .cap{position:absolute; top:0; left:12px; width:52px; height:22px; background:var(--av-cap); border-radius:14px 14px 4px 4px; border:2px solid var(--navy);
+    background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.25) 0 4px, transparent 4px 10px);}
+  .avatar .hair{position:absolute; top:14px; left:10px; width:56px; height:26px; background:var(--av-hair); border-radius:0 0 20px 20px;}
+  .avatar .head{position:absolute; top:20px; left:16px; width:44px; height:38px; background:var(--av-skin); border-radius:10px; border:2px solid #2222;}
+  .avatar .torso{position:absolute; top:56px; left:8px; width:60px; height:56px; background:var(--av-torso); border-radius:8px; border:2px solid #000;}
+  .avatar .tie{position:absolute; top:60px; left:34px; width:8px; height:34px; background:var(--av-tie); clip-path:polygon(50% 0,100% 20%,70% 100%,30% 100%,0 20%);}
+  .avatar .armL,.avatar .armR{position:absolute; top:58px; width:16px; height:44px; background:var(--av-skin); border-radius:6px; border:2px solid #2222;}
+  .avatar .armL{left:-8px;} .avatar .armR{left:68px;}
+  .avatar .legL,.avatar .legR{position:absolute; top:108px; width:24px; height:42px; background:var(--av-pants); border-radius:4px; border:2px solid #000;}
+  .avatar .legL{left:10px;} .avatar .legR{left:42px;}
+  .avatar .shoeL,.avatar .shoeR{position:absolute; top:144px; width:26px; height:10px; background:#111; border-radius:4px;}
+  .avatar .shoeL{left:9px;} .avatar .shoeR{left:41px;}
+  .big-photo{width:130px; height:130px; border-radius:50%; object-fit:cover; border:3px solid var(--navy); margin-bottom:6px; animation:bob 2.4s ease-in-out infinite;}
+  .avatar-name{font-family:'Fredoka',sans-serif; font-weight:600; font-size:16px; text-align:center;}
+  .avatar-sub{font-size:12px; color:#666; margin-top:2px; text-align:center; margin-bottom:14px;}
+  .char-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .char-option{
+    border:3px solid var(--navy); border-radius:12px; background:#fff; cursor:pointer; display:flex; flex-direction:column;
+    align-items:center; padding:8px 4px 6px; transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .char-option:hover{transform:translateY(-2px);}
+  .char-option.selected{ background:#fff2cf; box-shadow:3px 3px 0 var(--gold-dark); }
+  .char-thumb{width:38px; height:38px; position:relative; margin-bottom:4px;
+    --av-skin:#f5b8a0; --av-hair:#9a5a2b; --av-cap:#4c8c4a; --av-torso:#23263b;}
+  .char-thumb .h{position:absolute; width:18px; height:16px; background:var(--av-skin); left:10px; top:4px; border-radius:3px;}
+  .char-thumb .c{position:absolute; width:22px; height:9px; background:var(--av-cap); left:8px; top:1px; border-radius:4px 4px 0 0;}
+  .char-thumb .body{position:absolute; width:24px; height:16px; background:var(--av-torso); left:7px; top:20px; border-radius:3px;}
+  .char-option .cname{font-size:11px; font-family:'Fredoka',sans-serif; font-weight:600;}
+
+  /* ---------- Missions ---------- */
+  .mission-card{
+    border:3px solid var(--navy); border-radius:14px; background:#fff; padding:12px; margin-bottom:10px; box-shadow:3px 3px 0 var(--navy);
+  }
+  .mission-top{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+  .mission-icon{font-size:22px;}
+  .mission-name{font-family:'Fredoka',sans-serif; font-weight:600; font-size:15px; flex:1;}
+  .mission-done{font-size:11px; font-family:'Fredoka',sans-serif; font-weight:700; color:#2f9e44; background:#e3fbe6; border:2px solid #2f9e44; border-radius:8px; padding:2px 8px;}
+  .mission-desc{font-size:12px; color:#555; margin-bottom:8px;}
+  .mission-bar{height:10px; background:#eee; border:2px solid var(--navy); border-radius:6px; overflow:hidden;}
+  .mission-bar i{display:block; height:100%; background:var(--gold);}
+  .mission-progress-txt{font-size:11px; color:#777; margin-top:4px; text-align:right;}
+
+  /* ---------- Inventory ---------- */
+  .inv-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  .inv-item{
+    border:3px solid var(--navy); border-radius:14px; background:#fff; padding:14px 6px; text-align:center; box-shadow:3px 3px 0 var(--navy);
+  }
+  .inv-icon{font-size:30px; margin-bottom:6px;}
+  .inv-name{font-family:'Fredoka',sans-serif; font-weight:600; font-size:11px;}
+  .inv-empty{font-size:13px; color:#666; text-align:center; padding:30px 10px;}
+
+  /* ---------- Settings ---------- */
+  .setting-row{
+    display:flex; align-items:center; justify-content:space-between; border:3px solid var(--navy); border-radius:12px;
+    background:#fff; padding:12px 14px; margin-bottom:10px; box-shadow:3px 3px 0 var(--navy);
+  }
+  .setting-label{font-family:'Fredoka',sans-serif; font-weight:600; font-size:14px;}
+
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); background:var(--navy); color:#fff;
+    padding:10px 18px; border-radius:12px; font-family:'Fredoka',sans-serif; font-size:14px; opacity:0; transition:.25s; z-index:300; pointer-events:none;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  .loading-veil{
+    position:fixed; inset:0; background:var(--sky-bot); z-index:400; display:flex; align-items:center; justify-content:center;
+    font-family:'Fredoka',sans-serif; font-size:18px; color:var(--navy); transition:opacity .3s ease;
+  }
+  footer{ text-align:center; margin-top:20px; font-size:12px; color:#5b6079; }
+</style>
+</head>
+<body>
+
+<div class="loading-veil" id="loadingVeil">🌱 loading your garden…</div>
+
+<!-- ===== HOME SCREEN ===== -->
+<div class="screen active" id="screen-home">
+  <div class="skyline" id="skylineHome"></div>
+  <div class="screen-wrap">
+    <div class="home-title">
+      <div class="line1">ROLBOX</div>
+      <div class="line2">GARDEN</div>
+    </div>
+    <div class="home-sub">by Emileo Dela Cruz</div>
+    <div class="home-mascot">
+      <div class="avatar" id="homeAvatar">
+        <div class="cap"></div><div class="hair"></div><div class="head"></div>
+        <div class="armL"></div><div class="armR"></div><div class="torso"></div><div class="tie"></div>
+        <div class="legL"></div><div class="legR"></div><div class="shoeL"></div><div class="shoeR"></div>
+      </div>
+      <img class="home-photo hidden" id="homePhoto" alt="">
+    </div>
+    <button class="play-btn" id="playBtn">▶ PLAY</button>
+    <div class="home-menu">
+      <button class="btn secondary" id="homeProfileBtn">👤 Profile</button>
+      <button class="btn secondary" id="homeSettingsBtn">⚙️ Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROFILE SCREEN ===== -->
+<div class="screen" id="screen-profile">
+  <div class="skyline"></div>
+  <div class="screen-wrap">
+    <div class="screen-header">
+      <div class="back-chip" id="profileBackBtn">← Back</div>
+      <div class="screen-title">👤 Profile & Character</div>
+      <div style="width:70px"></div>
+    </div>
+    <section class="panel">
+      <h2>Photo</h2>
+      <div class="photo-circle" id="photoCircle">
+        <span class="cam" id="camIcon">📷</span>
+        <img id="profileImg" class="hidden" alt="Profile photo">
+      </div>
+      <input type="file" id="photoInput" accept="image/*" class="hidden">
+      <div class="btn-row">
+        <button class="btn" id="choosePhotoBtn">Choose from Gallery</button>
+        <button class="btn secondary hidden" id="removePhotoBtn">Remove Photo</button>
+      </div>
+      <div class="name-row">
+        <input id="nameInput" maxlength="24" placeholder="Enter your name">
+      </div>
+    </section>
+    <section class="panel">
+      <h2>🧑‍🌾 Character</h2>
+      <div class="stage" id="stage">
+        <div class="avatar" id="bigAvatar">
+          <div class="cap"></div><div class="hair"></div><div class="head"></div>
+          <div class="armL"></div><div class="armR"></div><div class="torso"></div><div class="tie"></div>
+          <div class="legL"></div><div class="legR"></div><div class="shoeL"></div><div class="shoeR"></div>
+        </div>
+      </div>
+      <div class="avatar-name" id="bigAvatarName">Emileo Dela Cruz</div>
+      <div class="avatar-sub">shown when no profile photo is set</div>
+      <div class="char-grid" id="charGrid"></div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== GARDEN SCREEN ===== -->
+<div class="screen" id="screen-garden">
+  <div class="skyline"></div>
+  <div class="screen-wrap">
+    <div class="screen-header">
+      <div class="logo small">ROL<span>BOX</span></div>
+      <div class="icon-row">
+        <div class="chip"><div class="avatar" style="width:20px;height:20px;transform:scale(.001);"></div><span class="coin"></span><span id="coinCount">50</span></div>
+        <div class="icon-btn" id="homeBtn" title="Home">🏠</div>
+        <div class="icon-btn" id="shopBtn" title="Shop">🛒</div>
+        <div class="icon-btn" id="missionsBtn" title="Missions">🎯</div>
+        <div class="icon-btn" id="inventoryBtn" title="Inventory">🎒</div>
+        <div class="icon-btn" id="settingsFromGardenBtn" title="Settings">⚙️</div>
+      </div>
+    </div>
+    <section class="panel">
+      <h2>🌱 Grow-a-Garden Plot</h2>
+      <div class="field" id="field"></div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== SHOP SCREEN ===== -->
+<div class="screen" id="screen-shop">
+  <div class="skyline"></div>
+  <div class="screen-wrap">
+    <div class="screen-header">
+      <div class="back-chip" id="shopBackBtn">← Back</div>
+      <div class="screen-title">🛒 Seed Shop</div>
+      <div class="chip"><span class="coin"></span><span id="coinCountShop">50</span></div>
+    </div>
+    <div class="panel">
+      <p style="font-size:12px;color:#555;margin:0 0 10px;">Tap a seed to select it, then tap "Buy & Select" to make it your active seed for planting. Every plant that grows has a random size — bigger sizes sell for a lot more!</p>
+      <div class="seed-list" id="seedList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MISSIONS SCREEN ===== -->
+<div class="screen" id="screen-missions">
+  <div class="skyline"></div>
+  <div class="screen-wrap">
+    <div class="screen-header">
+      <div class="back-chip" id="missionsBackBtn">← Back</div>
+      <div class="screen-title">🎯 Missions</div>
+      <div style="width:70px"></div>
+    </div>
+    <div id="missionsList"></div>
+  </div>
+</div>
+
+<!-- ===== INVENTORY SCREEN ===== -->
+<div class="screen" id="screen-inventory">
+  <div class="skyline"></div>
+  <div class="screen-wrap">
+    <div class="screen-header">
+      <div class="back-chip" id="inventoryBackBtn">← Back</div>
+      <div class="screen-title">🎒 Inventory</div>
+      <div style="width:70px"></div>
+    </div>
+    <div class="panel">
+      <h2>Trophies & Items</h2>
+      <div id="invGrid" class="inv-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS SCREEN ===== -->
+<div class="screen" id="screen-settings">
+  <div class="skyline"></div>
+  <div class="screen-wrap">
+    <div class="screen-header">
+      <div class="back-chip" id="settingsBackBtn">← Back</div>
+      <div class="screen-title">⚙️ Settings</div>
+      <div style="width:70px"></div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label">🎵 Music</div>
+      <div class="icon-btn" id="musicToggle">🎵</div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label">🔊 Sound Effects</div>
+      <div class="icon-btn" id="sfxToggle">🔊</div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label">Reset Game</div>
+      <button class="btn danger" id="resetBtn">Reset</button>
+    </div>
+    <footer>ROLBOX GARDEN · by Emileo Dela Cruz</footer>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- Skyline background blocks ----------
+function buildSkyline(el, count){
+  for(let i=0;i<count;i++){
+    const b = document.createElement('div');
+    b.className='b';
+    b.style.width = (40 + Math.random()*70)+'px';
+    b.style.height = (60 + Math.random()*220)+'px';
+    el.appendChild(b);
+  }
+}
+document.querySelectorAll('.skyline').forEach(el=> buildSkyline(el, 12));
+
+// ---------- Sound engine (procedurally generated) ----------
+const sound = {
+  ctx:null, musicOn:true, sfxOn:true, musicTimer:null, musicStep:0,
+  ensureCtx(){
+    if(!this.ctx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; this.ctx=new AC(); }
+    if(this.ctx && this.ctx.state==='suspended') this.ctx.resume();
+  },
+  tone(freq,duration,type,vol,delay){
+    if(!this.sfxOn || !this.ctx) return;
+    const t0=this.ctx.currentTime+(delay||0);
+    const osc=this.ctx.createOscillator(), gain=this.ctx.createGain();
+    osc.type=type||'sine'; osc.frequency.value=freq;
+    gain.gain.setValueAtTime(0,t0);
+    gain.gain.linearRampToValueAtTime(vol||0.12,t0+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001,t0+(duration||0.15));
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(t0); osc.stop(t0+(duration||0.15)+0.05);
+  },
+  sfxClick(){ this.ensureCtx(); this.tone(660,0.08,'square',0.05); },
+  sfxPlant(){ this.ensureCtx(); this.tone(440,0.1,'triangle',0.1); this.tone(660,0.12,'triangle',0.08,0.06); },
+  sfxHarvest(){ this.ensureCtx(); this.tone(523,0.09,'square',0.09); this.tone(784,0.12,'square',0.1,0.07); this.tone(1046,0.16,'square',0.09,0.15); },
+  sfxError(){ this.ensureCtx(); this.tone(180,0.22,'sawtooth',0.07); },
+  sfxTrophy(){ this.ensureCtx(); this.tone(523,0.12,'square',0.1); this.tone(659,0.12,'square',0.1,0.1); this.tone(784,0.12,'square',0.1,0.2); this.tone(1046,0.22,'square',0.12,0.3); },
+  startMusic(){
+    if(!this.musicOn) return;
+    this.ensureCtx();
+    if(!this.ctx || this.musicTimer) return;
+    const notes=[261.6,329.6,392.0,329.6,293.7,349.2,440.0,349.2,261.6,329.6,392.0,440.0,392.0,329.6,293.7,246.9];
+    const stepTime=0.42;
+    const scheduleBatch=()=>{
+      if(!this.musicOn || !this.ctx) return;
+      const t0=this.ctx.currentTime;
+      for(let k=0;k<4;k++){
+        const note=notes[(this.musicStep+k)%notes.length];
+        const start=t0+k*stepTime;
+        const osc=this.ctx.createOscillator(), gain=this.ctx.createGain();
+        osc.type='triangle'; osc.frequency.value=note;
+        gain.gain.setValueAtTime(0,start);
+        gain.gain.linearRampToValueAtTime(0.045,start+0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001,start+stepTime*0.9);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(start); osc.stop(start+stepTime);
+      }
+      this.musicStep=(this.musicStep+4)%notes.length;
+    };
+    scheduleBatch();
+    this.musicTimer=setInterval(scheduleBatch, stepTime*4*1000-60);
+  },
+  stopMusic(){ if(this.musicTimer){ clearInterval(this.musicTimer); this.musicTimer=null; } },
+};
+
+// ---------- Static data ----------
+const SEEDS = [
+  { id:'carrot',   name:'Carrot',    cost:5,  grow:8000,  sell:12 },
+  { id:'tomato',   name:'Tomato',    cost:10, grow:15000, sell:25 },
+  { id:'sunflower',name:'Sunflower', cost:20, grow:25000, sell:50 },
+  { id:'pumpkin',  name:'Pumpkin',   cost:40, grow:40000, sell:100 },
+];
+
+const SIZE_TIERS = [
+  { id:'small',  label:'Small',  mult:1,    weight:50, badge:'',   visual:1.0  },
+  { id:'large',  label:'Large',  mult:1.6,  weight:27, badge:'🔹', visual:1.12 },
+  { id:'giant',  label:'Giant',  mult:2.6,  weight:14, badge:'🔮', visual:1.28 },
+  { id:'mega',   label:'Mega',   mult:4.2,  weight:6,  badge:'🔥', visual:1.45 },
+  { id:'titan',  label:'Titan',  mult:7,    weight:3,  badge:'👑', visual:1.65 },
+];
+function getTier(id){ return SIZE_TIERS.find(t=>t.id===id) || SIZE_TIERS[0]; }
+function rollSizeTier(){
+  const total = SIZE_TIERS.reduce((s,t)=>s+t.weight,0);
+  let r = Math.random()*total;
+  for(const t of SIZE_TIERS){ if(r<t.weight) return t.id; r-=t.weight; }
+  return SIZE_TIERS[0].id;
+}
+
+const AVATARS = [
+  { id:'emileo', name:'Emileo', skin:'#f5b8a0', hair:'#9a5a2b', cap:'#4c8c4a', torso:'#23263b', tie:'#ffffff', pants:'#1c1e2e' },
+  { id:'aria',   name:'Aria',   skin:'#e8a878', hair:'#2b2b2b', cap:'#d64545', torso:'#5a1f1f', tie:'#ffd23f', pants:'#241010' },
+  { id:'kobe',   name:'Kobe',   skin:'#c98a5c', hair:'#1a1a1a', cap:'#2f6fbb', torso:'#1f6f6f', tie:'#ffffff', pants:'#122424' },
+  { id:'luna',   name:'Luna',   skin:'#ffe0c2', hair:'#ffd23f', cap:'#ff7aa8', torso:'#5b2a86', tie:'#ffffff', pants:'#2a1240' },
+  { id:'zane',   name:'Zane',   skin:'#8a5a3c', hair:'#111111', cap:'#222222', torso:'#4a4a4a', tie:'#e63946', pants:'#111111' },
+  { id:'mika',   name:'Mika',   skin:'#f7c9a0', hair:'#7a3b2e', cap:'#2a9d8f', torso:'#23263b', tie:'#ffd23f', pants:'#1c1e2e' },
+];
+
+const MISSIONS = [
+  { id:'m1', name:'Green Thumb',   desc:'Plant 5 seeds',                    target:5,   key:'planted',    trophy:{icon:'🥉',name:'Bronze Trowel'} },
+  { id:'m2', name:'First Harvest', desc:'Harvest 3 plants',                 target:3,   key:'harvested',  trophy:{icon:'🌾',name:'Harvest Badge'} },
+  { id:'m3', name:'Coin Collector',desc:'Earn 200 coins total',             target:200, key:'coinsEarned',trophy:{icon:'🪙',name:'Golden Coin'} },
+  { id:'m4', name:'Big Find',      desc:'Harvest a Giant-or-bigger plant',  target:1,   key:'giantPlus',  trophy:{icon:'🔮',name:'Giant Hunter'} },
+  { id:'m5', name:'Master Farmer', desc:'Plant 25 seeds total',             target:25,  key:'planted',    trophy:{icon:'🏆',name:'Master Farmer Trophy'} },
+  { id:'m6', name:'Titan Slayer',  desc:'Harvest a Titan plant',            target:1,   key:'titan',      trophy:{icon:'👑',name:'Titan Crown'} },
+];
+
+const NUM_PLOTS = 16;
+const SAVE_KEY = 'rolbox-save';
+
+let state = {
+  coins: 50,
+  selectedSeed: SEEDS[0].id,
+  playerName: 'Emileo Dela Cruz',
+  avatarId: 'emileo',
+  photo: null,
+  musicOn: true,
+  sfxOn: true,
+  plots: Array.from({length:NUM_PLOTS}, () => ({ seed:null, plantedAt:null, size:null })),
+  stats: { planted:0, harvested:0, coinsEarned:0, tierCounts:{small:0,large:0,giant:0,mega:0,titan:0} },
+  missionsClaimed: {},
+  inventory: [],
+};
+let settingsOrigin = 'home';
+
+// ---------- Element refs ----------
+const el = (id)=>document.getElementById(id);
+const coinCountEl = el('coinCount'), coinCountShopEl = el('coinCountShop');
+const fieldEl = el('field'), seedListEl = el('seedList'), charGridEl = el('charGrid');
+const toastEl = el('toast'), nameInput = el('nameInput');
+const bigAvatarName = el('bigAvatarName');
+const bigAvatarEl = el('bigAvatar'), homeAvatarEl = el('homeAvatar'), homePhotoEl = el('homePhoto');
+const stageEl = el('stage'), loadingVeil = el('loadingVeil');
+const photoCircle = el('photoCircle'), camIcon = el('camIcon'), profileImg = el('profileImg');
+const photoInput = el('photoInput'), choosePhotoBtn = el('choosePhotoBtn'), removePhotoBtn = el('removePhotoBtn');
+const musicToggle = el('musicToggle'), sfxToggle = el('sfxToggle');
+const missionsListEl = el('missionsList'), invGridEl = el('invGrid');
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> toastEl.classList.remove('show'), 1600);
+}
+
+// ---------- Screen router ----------
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  el(id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='screen-shop'){ renderShop(); coinCountShopEl.textContent = state.coins; }
+  if(id==='screen-missions'){ renderMissions(); }
+  if(id==='screen-inventory'){ renderInventory(); }
+}
+
+// ---------- Persistence ----------
+let saveTimer = null;
+function queueSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400); }
+async function saveNow(){
+  try{ if(window.storage && window.storage.set){ await window.storage.set(SAVE_KEY, JSON.stringify(state), false); } }
+  catch(err){ console.error('ROLBOX save failed', err); }
+}
+async function loadState(){
+  try{
+    if(window.storage && window.storage.get){
+      const result = await window.storage.get(SAVE_KEY, false);
+      if(result && result.value){
+        const parsed = JSON.parse(result.value);
+        state = Object.assign(state, parsed);
+        if(!Array.isArray(state.plots) || state.plots.length !== NUM_PLOTS){
+          state.plots = Array.from({length:NUM_PLOTS}, () => ({ seed:null, plantedAt:null, size:null }));
+        }
+        if(!state.stats) state.stats = { planted:0, harvested:0, coinsEarned:0, tierCounts:{small:0,large:0,giant:0,mega:0,titan:0} };
+        if(!state.missionsClaimed) state.missionsClaimed = {};
+        if(!state.inventory) state.inventory = [];
+      }
+    }
+  }catch(err){ console.log('ROLBOX: starting a fresh garden', err); }
+}
+
+// ---------- Profile photo ----------
+function handlePhotoFile(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const size = 280;
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const s = Math.min(img.width, img.height);
+      const sx = (img.width - s)/2, sy = (img.height - s)/2;
+      ctx.drawImage(img, sx, sy, s, s, 0, 0, size, size);
+      state.photo = canvas.toDataURL('image/jpeg', 0.85);
+      renderIdentity();
+      queueSave();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+choosePhotoBtn.addEventListener('click', ()=>{ sound.sfxClick(); photoInput.click(); });
+photoInput.addEventListener('change', (e)=>{ if(e.target.files && e.target.files[0]) handlePhotoFile(e.target.files[0]); });
+removePhotoBtn.addEventListener('click', ()=>{ sound.sfxClick(); state.photo = null; renderIdentity(); queueSave(); });
+
+// ---------- Navigation buttons ----------
+el('playBtn').addEventListener('click', ()=>{
+  sound.ensureCtx(); sound.sfxClick();
+  if(state.musicOn) sound.startMusic();
+  showScreen('screen-garden');
+});
+el('homeProfileBtn').addEventListener('click', ()=>{ sound.sfxClick(); showScreen('screen-profile'); });
+el('homeSettingsBtn').addEventListener('click', ()=>{ sound.sfxClick(); settingsOrigin='home'; showScreen('screen-settings'); });
+el('profileBackBtn').addEventListener('click', ()=>{ sound.sfxClick(); showScreen('screen-home'); });
+el('homeBtn').addEventListener('click', ()=>{ sound.sfxClick(); showScreen('screen-home'); });
+el('shopBtn').addEventListener('click', ()=>{ sound.sfxClick(); showScreen('screen-shop'); });
+el('shopBackBtn').addEventListener('click', ()=>{ sound.sfxClick(); showScreen('screen-garden'); });
+el('missionsBtn').addEventListener('click', ()=>{ sound.sfxClick(); showScreen('screen-missions'); });
+el('missionsBackBtn').addEventListener('click', ()=>{ sound.sfxClick(); showScreen('screen-garden'); });
+el('inventoryBtn').addEventListener('click', ()=>{ sound.sfxClick(); showScreen('screen-inventory'); });
+el('inventoryBackBtn').addEventListener('click', ()=>{ sound.sfxClick(); showScreen('screen-garden'); });
+el('settingsFromGardenBtn').addEventListener('click', ()=>{ sound.sfxClick(); settingsOrigin='garden'; showScreen('screen-settings'); });
+el('settingsBackBtn').addEventListener('click', ()=>{ sound.sfxClick(); showScreen(settingsOrigin==='garden' ? 'screen-garden' : 'screen-home'); });
+
+// ---------- Sound toggles ----------
+musicToggle.addEventListener('click', ()=>{
+  state.musicOn = !state.musicOn; sound.musicOn = state.musicOn;
+  musicToggle.textContent = state.musicOn ? '🎵' : '🔇';
+  musicToggle.classList.toggle('off', !state.musicOn);
+  if(state.musicOn) sound.startMusic(); else sound.stopMusic();
+  queueSave();
+});
+sfxToggle.addEventListener('click', ()=>{
+  state.sfxOn = !state.sfxOn; sound.sfxOn = state.sfxOn;
+  sfxToggle.textContent = state.sfxOn ? '🔊' : '🔈';
+  sfxToggle.classList.toggle('off', !state.sfxOn);
+  if(state.sfxOn) sound.sfxClick();
+  queueSave();
+});
+el('resetBtn').addEventListener('click', ()=>{
+  if(!confirm('Reset all progress? This cannot be undone.')) return;
+  state = {
+    coins:50, selectedSeed:SEEDS[0].id, playerName:'Player', avatarId:'emileo', photo:null,
+    musicOn:state.musicOn, sfxOn:state.sfxOn,
+    plots: Array.from({length:NUM_PLOTS}, () => ({ seed:null, plantedAt:null, size:null })),
+    stats:{ planted:0, harvested:0, coinsEarned:0, tierCounts:{small:0,large:0,giant:0,mega:0,titan:0} },
+    missionsClaimed:{}, inventory:[],
+  };
+  renderIdentity(); renderCharGrid(); updateCoins();
+  queueSave();
+  showToast('Game reset!');
+  showScreen('screen-home');
+});
+
+// ---------- Rendering: identity ----------
+function getAvatar(id){ return AVATARS.find(a=>a.id===id) || AVATARS[0]; }
+function applyAvatarVars(node, av){
+  node.style.setProperty('--av-skin', av.skin);
+  node.style.setProperty('--av-hair', av.hair);
+  node.style.setProperty('--av-cap', av.cap);
+  node.style.setProperty('--av-torso', av.torso);
+  if(av.tie) node.style.setProperty('--av-tie', av.tie);
+  if(av.pants) node.style.setProperty('--av-pants', av.pants);
+}
+function renderIdentity(){
+  const av = getAvatar(state.avatarId);
+  applyAvatarVars(bigAvatarEl, av);
+  applyAvatarVars(homeAvatarEl, av);
+  bigAvatarName.textContent = state.playerName || 'Player';
+  nameInput.value = state.playerName || '';
+
+  if(state.photo){
+    camIcon.classList.add('hidden');
+    profileImg.classList.remove('hidden'); profileImg.src = state.photo;
+    removePhotoBtn.classList.remove('hidden');
+
+    bigAvatarEl.classList.add('hidden');
+    let bp = el('bigPhoto');
+    if(!bp){ bp = document.createElement('img'); bp.id='bigPhoto'; bp.className='big-photo'; stageEl.appendChild(bp); }
+    bp.src = state.photo; bp.classList.remove('hidden');
+
+    homeAvatarEl.classList.add('hidden');
+    homePhotoEl.classList.remove('hidden'); homePhotoEl.src = state.photo;
+  } else {
+    camIcon.classList.remove('hidden');
+    profileImg.classList.add('hidden');
+    removePhotoBtn.classList.add('hidden');
+    bigAvatarEl.classList.remove('hidden');
+    const bp = el('bigPhoto'); if(bp) bp.classList.add('hidden');
+    homeAvatarEl.classList.remove('hidden');
+    homePhotoEl.classList.add('hidden');
+  }
+}
+function renderCharGrid(){
+  charGridEl.innerHTML = '';
+  AVATARS.forEach(av=>{
+    const opt = document.createElement('div');
+    opt.className = 'char-option' + (av.id===state.avatarId ? ' selected' : '');
+    opt.innerHTML = `
+      <div class="char-thumb" style="--av-skin:${av.skin};--av-hair:${av.hair};--av-cap:${av.cap};--av-torso:${av.torso}">
+        <div class="c"></div><div class="h"></div><div class="body"></div>
+      </div>
+      <div class="cname">${av.name}</div>`;
+    opt.addEventListener('click', ()=>{
+      sound.sfxClick(); state.avatarId = av.id; renderIdentity(); renderCharGrid(); queueSave();
+    });
+    charGridEl.appendChild(opt);
+  });
+}
+
+function updateCoins(){ coinCountEl.textContent = state.coins; coinCountShopEl.textContent = state.coins; }
+
+// ---------- Shop ----------
+function renderShop(){
+  seedListEl.innerHTML = '';
+  SEEDS.forEach(s=>{
+    const row = document.createElement('div');
+    row.className = 'seed';
+    const swatch = document.createElement('div');
+    swatch.className = 'swatch';
+    swatch.innerHTML = plantMarkup(s.id, 1, false, 'small');
+    const btn = document.createElement('button');
+    btn.className = 'buy-btn' + (s.id===state.selectedSeed ? ' selected' : '');
+    btn.textContent = s.id===state.selectedSeed ? 'Selected ✓' : ('Buy · '+s.cost+'c');
+    btn.addEventListener('click', ()=>{
+      sound.sfxClick();
+      state.selectedSeed = s.id;
+      showToast(s.name + ' selected — tap a plot in your garden to plant it!');
+      renderShop();
+      queueSave();
+    });
+    row.appendChild(swatch);
+    const info = document.createElement('div');
+    info.className = 'info';
+    info.innerHTML = `<div class="name">${s.name}</div><div class="sub">grows in ${Math.round(s.grow/1000)}s · base sell ${s.sell}c</div><div class="sizes">sizes: small → titan (up to 7x value!)</div>`;
+    row.appendChild(info);
+    row.appendChild(btn);
+    seedListEl.appendChild(row);
+  });
+}
+
+// ---------- Realistic plant markup per crop type + size tier ----------
+function plantMarkup(id, progress, ready, tierId){
+  const tier = getTier(tierId || 'small');
+  const growthScale = 0.4 + 0.6*progress;
+  const scale = (growthScale * tier.visual).toFixed(2);
+  let inner = '';
+
+  if(id === 'carrot'){
+    inner = `<div class="p-carrot" style="height:${16+progress*24}px;"></div>
+      <div class="blade b1"></div><div class="blade b2"></div><div class="blade b3"></div>`;
+  } else if(id === 'tomato'){
+    const t2 = progress > 0.55, t3 = progress > 0.8;
+    inner = `<div class="p-stem" style="height:${16+progress*34}px;">
+        <span class="p-leaf pl1"></span><span class="p-leaf pl2"></span>
+        <span class="p-tomato pt1" style="opacity:${progress>0.35?1:0}"></span>
+        ${t2 ? '<span class="p-tomato pt2"></span>' : ''}
+        ${t3 ? '<span class="p-tomato pt3"></span>' : ''}
+      </div>`;
+  } else if(id === 'sunflower'){
+    const bloom = progress > 0.55;
+    let petals = '';
+    for(let i=0;i<8;i++){ petals += `<span class="petal" style="transform:rotate(${i*45}deg) translateY(-13px);"></span>`; }
+    inner = `<div class="p-stem tall" style="height:${18+progress*44}px;">
+        <span class="p-leaf pl1"></span>
+        <div class="p-flower" style="opacity:${bloom?1:0}; transform:scale(${bloom?1:0.3})">
+          <div class="petals">${petals}</div><div class="flower-center"></div>
+        </div>
+      </div>`;
+  } else if(id === 'pumpkin'){
+    inner = `<span class="p-leaf big pl1"></span><span class="p-leaf big pl2"></span>
+      <div class="p-pumpkin" style="width:${18+progress*32}px; height:${16+progress*28}px; opacity:${progress>0.2?1:0}">
+        <span class="stemnub"></span>
+      </div>`;
+  }
+  return `<div class="plant plant-${id} ${ready?'ready-glow':''}" style="transform:scale(${scale})">${inner}</div>`;
+}
+
+function renderPlots(){
+  fieldEl.innerHTML = '';
+  state.plots.forEach((plot, idx)=>{
+    const cell = document.createElement('div');
+    cell.className = 'plot' + (plot.seed ? '' : ' empty');
+    cell.dataset.idx = idx;
+
+    if(plot.seed){
+      const def = SEEDS.find(s=>s.id===plot.seed);
+      const tier = getTier(plot.size);
+      const elapsed = Date.now() - plot.plantedAt;
+      const progress = Math.min(1, elapsed/def.grow);
+      const ready = progress >= 1;
+
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.innerHTML = `<i style="width:${progress*100}%"></i>`;
+      cell.appendChild(bar);
+
+      if(tier.badge){
+        const badge = document.createElement('div');
+        badge.className = 'tier-badge';
+        badge.textContent = tier.badge;
+        cell.appendChild(badge);
+      }
+
+      const holder = document.createElement('div');
+      holder.innerHTML = plantMarkup(plot.seed, progress, ready, plot.size);
+      cell.appendChild(holder.firstElementChild);
+    }
+
+    cell.addEventListener('click', ()=> onPlotClick(idx));
+    fieldEl.appendChild(cell);
+  });
+}
+
+function onPlotClick(idx){
+  const plot = state.plots[idx];
+  if(!plot.seed){
+    const def = SEEDS.find(s=>s.id===state.selectedSeed);
+    if(state.coins < def.cost){
+      sound.sfxError();
+      showToast("Not enough coins! Visit the Shop to earn more first.");
+      return;
+    }
+    state.coins -= def.cost;
+    updateCoins();
+    plot.seed = def.id;
+    plot.plantedAt = Date.now();
+    plot.size = rollSizeTier();
+    state.stats.planted++;
+    renderPlots();
+    flashPop(idx);
+    sound.sfxPlant();
+    checkMissions();
+    queueSave();
+  } else {
+    const def = SEEDS.find(s=>s.id===plot.seed);
+    const tier = getTier(plot.size);
+    const elapsed = Date.now() - plot.plantedAt;
+    if(elapsed >= def.grow){
+      const payout = Math.round(def.sell * tier.mult);
+      state.coins += payout;
+      state.stats.harvested++;
+      state.stats.coinsEarned += payout;
+      state.stats.tierCounts[tier.id] = (state.stats.tierCounts[tier.id]||0) + 1;
+      updateCoins();
+      showFloatText(idx, tier.id==='small' ? ('+'+payout) : ('+'+payout+' '+tier.label+'! '+tier.badge));
+      plot.seed = null; plot.plantedAt = null; plot.size = null;
+      renderPlots();
+      sound.sfxHarvest();
+      checkMissions();
+      queueSave();
+    } else {
+      sound.sfxError();
+      showToast(def.name + " isn't ready yet!");
+    }
+  }
+}
+
+function flashPop(idx){
+  const cell = fieldEl.children[idx];
+  const plant = cell && cell.querySelector('.plant');
+  if(plant){ plant.classList.add('pop'); }
+}
+function showFloatText(idx, text){
+  const cell = fieldEl.children[idx];
+  if(!cell) return;
+  const t = document.createElement('div');
+  t.className = 'float-txt';
+  t.textContent = text;
+  cell.appendChild(t);
+  setTimeout(()=> t.remove(), 1100);
+}
+
+// ---------- Missions & Inventory ----------
+function getStatValue(key){
+  const s = state.stats;
+  if(key==='giantPlus') return (s.tierCounts.giant||0)+(s.tierCounts.mega||0)+(s.tierCounts.titan||0);
+  if(key==='titan') return s.tierCounts.titan||0;
+  return s[key] || 0;
+}
+function checkMissions(){
+  let anyNew = false;
+  MISSIONS.forEach(m=>{
+    if(state.missionsClaimed[m.id]) return;
+    if(getStatValue(m.key) >= m.target){
+      state.missionsClaimed[m.id] = true;
+      state.inventory.push({ icon:m.trophy.icon, name:m.trophy.name });
+      sound.sfxTrophy();
+      showToast('🏆 Mission complete: ' + m.name + '! Earned ' + m.trophy.name);
+      anyNew = true;
+    }
+  });
+  if(anyNew) queueSave();
+}
+function renderMissions(){
+  missionsListEl.innerHTML = '';
+  MISSIONS.forEach(m=>{
+    const done = !!state.missionsClaimed[m.id];
+    const val = Math.min(getStatValue(m.key), m.target);
+    const pct = Math.round((val/m.target)*100);
+    const card = document.createElement('div');
+    card.className = 'mission-card';
+    card.innerHTML = `
+      <div class="mission-top">
+        <div class="mission-icon">${m.trophy.icon}</div>
+        <div class="mission-name">${m.name}</div>
+        ${done ? '<div class="mission-done">DONE</div>' : ''}
+      </div>
+      <div class="mission-desc">${m.desc} · rewards "${m.trophy.name}"</div>
+      <div class="mission-bar"><i style="width:${pct}%"></i></div>
+      <div class="mission-progress-txt">${val} / ${m.target}</div>
+    `;
+    missionsListEl.appendChild(card);
+  });
+}
+function renderInventory(){
+  invGridEl.innerHTML = '';
+  if(state.inventory.length === 0){
+    invGridEl.innerHTML = '<div class="inv-empty">No items yet — complete missions in 🎯 to earn trophies!</div>';
+    return;
+  }
+  state.inventory.forEach(item=>{
+    const card = document.createElement('div');
+    card.className = 'inv-item';
+    card.innerHTML = `<div class="inv-icon">${item.icon}</div><div class="inv-name">${item.name}</div>`;
+    invGridEl.appendChild(card);
+  });
+}
+
+// ---------- Name input ----------
+nameInput.addEventListener('input', ()=>{
+  state.playerName = nameInput.value;
+  bigAvatarName.textContent = state.playerName || 'Player';
+});
+nameInput.addEventListener('blur', ()=>{
+  if(!state.playerName.trim()){
+    state.playerName = 'Player';
+    nameInput.value = state.playerName;
+    bigAvatarName.textContent = state.playerName;
+  }
+  queueSave();
+});
+nameInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') nameInput.blur(); });
+
+// tick to update growth bars smoothly (only matters while garden screen active, cheap enough regardless)
+setInterval(()=>{ if(el('screen-garden').classList.contains('active')) renderPlots(); }, 400);
+
+// ---------- Boot ----------
+(async function boot(){
+  await loadState();
+  sound.musicOn = state.musicOn !== false;
+  sound.sfxOn = state.sfxOn !== false;
+  musicToggle.textContent = sound.musicOn ? '🎵' : '🔇';
+  musicToggle.classList.toggle('off', !sound.musicOn);
+  sfxToggle.textContent = sound.sfxOn ? '🔊' : '🔈';
+  sfxToggle.classList.toggle('off', !sound.sfxOn);
+
+  renderIdentity();
+  renderCharGrid();
+  renderPlots();
+  updateCoins();
+  loadingVeil.style.opacity = '0';
+  setTimeout(()=> loadingVeil.remove(), 300);
+})();
+</script>
+</body>
+</html>
